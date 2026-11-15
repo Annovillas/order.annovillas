@@ -298,6 +298,21 @@
   footer{margin-top:34px;text-align:center;font-size:12.5px;color:var(--grey);padding:0 20px}
   footer .site{font-family:var(--font-display);letter-spacing:.2em;color:var(--ink);margin-top:6px;font-size:12px;text-transform:uppercase}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  /* ---------- partner (external) ---------- */
+  .partner{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
+  .partner-tag{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);margin-bottom:12px}
+  .partner-card{display:flex;align-items:center;gap:18px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:18px 20px;text-decoration:none;color:var(--ink);transition:box-shadow .15s,transform .15s}
+  .partner-card:hover{box-shadow:0 10px 26px rgba(20,25,50,.12);transform:translateY(-1px)}
+  .partner-ic{flex:none;width:64px;height:64px;border-radius:14px;background:linear-gradient(180deg,#1B2340,#2C3760);color:#FFC400;display:flex;align-items:center;justify-content:center}
+  .partner-ic svg{width:38px;height:38px}
+  .partner-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .partner-name{font-family:var(--font-display);font-size:18px;letter-spacing:.04em}
+  .partner-desc{font-size:13px;color:var(--grey);line-height:1.6}
+  .partner-by{font-size:11.5px;color:#9a9da6;letter-spacing:.02em}
+  .partner-cta{flex:none;font-size:12.5px;font-weight:600;letter-spacing:.08em;border:1.5px solid var(--ink);border-radius:999px;padding:8px 16px;white-space:nowrap}
+  .partner-note{margin-top:10px;font-size:11.5px;line-height:1.75;color:var(--grey)}
+  @media(max-width:560px){.partner-card{flex-wrap:wrap}.partner-ic{width:52px;height:52px}.partner-ic svg{width:30px;height:30px}.partner-body{flex-basis:calc(100% - 70px)}.partner-cta{margin-left:70px}}
+
   /* ---------- dining & celebration services (2026-10) ---------- */
   .svc-card{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden}
   .svc-card .svc-media img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
@@ -350,6 +365,21 @@
     <h2 class="home-title" data-i18n="hTitle">What shall we prepare?</h2>
     <p class="home-sub" data-i18n="hSub">Choose a category to begin your request.</p>
     <div class="entries" id="entryList"></div>
+
+    <!-- PARTNER: rental car (external) -->
+    <section class="partner" aria-labelledby="pnName">
+      <p class="partner-tag" data-i18n="pnTag">Partner service</p>
+      <a class="partner-card" href="https://relax-rentacar.com/" target="_blank" rel="noopener noreferrer">
+        <span class="partner-ic" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 31v-8l4.5-9.5A3 3 0 0 1 15.2 12h17.6a3 3 0 0 1 2.7 1.5L40 23v8"/><path d="M5 31h38v5H5z"/><circle cx="14" cy="27" r="2"/><circle cx="34" cy="27" r="2"/><path d="M9 23h30M11 36v3M37 36v3"/></svg></span>
+        <span class="partner-body">
+          <span class="partner-name" id="pnName" data-i18n="pnName">Rental car</span>
+          <span class="partner-desc" data-i18n="pnDesc">Explore the Fuji Five Lakes at your own pace.</span>
+          <span class="partner-by"><span data-i18n="pnBy">Provided by</span> Relax Rent-a-Car ・ relax-rentacar.com</span>
+        </span>
+        <span class="partner-cta"><span data-i18n="pnCta">Visit site</span> ↗</span>
+      </a>
+      <p class="partner-note" data-i18n="pnNote">This is an external partner service.</p>
+    </section>
   </div>
 
   <!-- ORDER FLOW -->
@@ -755,6 +785,24 @@ Object.assign(I18N, {
   fDateBbq:{en:"BBQ date", zh:"燒烤日期", ja:"BBQ ご利用日", ko:"BBQ 이용일", fr:"Date du barbecue", th:"วันที่ทำบาร์บีคิว"},
   fDateDecor:{en:"Celebration date", zh:"佈置日期", ja:"お祝いの日", ko:"기념일 날짜", fr:"Date de la fête", th:"วันที่ฉลอง"},
   eDateBbq:{en:"Please choose a date at least 5 days from today", zh:"請選擇 5 天後（含）以後的日期", ja:"本日から5日後以降の日付をお選びください", ko:"오늘로부터 5일 이후의 날짜를 선택해 주세요", fr:"Choisissez une date au moins 5 jours après aujourd'hui", th:"กรุณาเลือกวันที่อย่างน้อย 5 วันนับจากวันนี้"}
+});
+Object.assign(I18N, {
+  pnTag:{en:"Partner service · external", zh:"合作夥伴服務・外部網站", ja:"提携サービス・外部サイト", ko:"제휴 서비스 · 외부 사이트", fr:"Service partenaire · site externe", th:"บริการพันธมิตร · เว็บไซต์ภายนอก"},
+  pnName:{en:"Rental car", zh:"租車", ja:"レンタカー", ko:"렌터카", fr:"Location de voiture", th:"รถเช่า"},
+  pnDesc:{en:"Explore the Fuji Five Lakes at your own pace — compact cars to vans, with English support and pick-up at Narita and Haneda airports.",
+    zh:"自在暢遊富士五湖。從小型車到廂型車皆有，提供英語服務，可於成田、羽田機場取車。",
+    ja:"富士五湖をご自身のペースで。コンパクトカーからワゴン車まで、英語対応・成田／羽田空港での受け取りにも対応しています。",
+    ko:"후지고코를 자유롭게 둘러보세요. 소형차부터 승합차까지, 영어 지원 및 나리타·하네다 공항 수령이 가능합니다.",
+    fr:"Découvrez les cinq lacs du Fuji à votre rythme — de la citadine au monospace, avec assistance en anglais et retrait aux aéroports de Narita et Haneda.",
+    th:"เที่ยวทะเลสาบทั้งห้ารอบฟูจิได้ตามใจ มีตั้งแต่รถเล็กถึงรถตู้ รองรับภาษาอังกฤษ และรับรถได้ที่สนามบินนาริตะและฮาเนดะ"},
+  pnBy:{en:"Provided by", zh:"服務提供", ja:"提供", ko:"제공", fr:"Proposé par", th:"ให้บริการโดย"},
+  pnCta:{en:"Visit site", zh:"前往官網", ja:"公式サイトへ", ko:"사이트 방문", fr:"Voir le site", th:"ไปที่เว็บไซต์"},
+  pnNote:{en:"This service is provided by an independent external partner, not by Anno Villas. Reservations, payment, rental conditions, insurance and cancellations are handled solely between you and the rental company under its own terms, and Anno Villas is not a party to that contract. Anno Villas accepts no liability for the partner's services, prices, vehicles, accidents or any dispute arising from them. Personal information you enter on the partner's site is governed by its privacy policy. A valid driving licence (and, for most overseas visitors, an International Driving Permit) is required. Please check the latest details on the partner's website.",
+    zh:"本服務由獨立的外部合作夥伴提供，並非 Anno Villas 所提供。預約、付款、租車條件、保險及取消等事宜，均依該租車公司的條款由您與該公司直接處理，Anno Villas 並非該契約的當事人。對於合作夥伴的服務、價格、車輛、事故或因此產生的任何糾紛，Anno Villas 恕不負任何責任。您於合作夥伴網站輸入的個人資料，適用該公司的隱私權政策。租車須持有效駕照（大多數海外旅客另需國際駕照）。最新資訊請以合作夥伴網站為準。",
+    ja:"本サービスは Anno Villas ではなく、独立した外部の提携事業者が提供するものです。ご予約・お支払い・貸渡条件・補償・キャンセル等は、すべてお客様とレンタカー会社との間で同社の規約に基づき行われ、Anno Villas は当該契約の当事者ではございません。提携事業者のサービス内容・料金・車両・事故、またはこれらに起因する紛争について、Anno Villas は一切の責任を負いかねます。提携先サイトでご入力いただく個人情報は、同社のプライバシーポリシーに従って取り扱われます。ご利用には有効な運転免許証（海外からのお客様は多くの場合国際運転免許証）が必要です。最新情報は提携先の公式サイトにてご確認ください。",
+    ko:"본 서비스는 Anno Villas가 아닌 독립된 외부 제휴사가 제공합니다. 예약, 결제, 대여 조건, 보험 및 취소는 모두 해당 렌터카 회사의 약관에 따라 고객님과 해당 회사 간에 직접 처리되며, Anno Villas는 해당 계약의 당사자가 아닙니다. 제휴사의 서비스, 요금, 차량, 사고 또는 이로 인해 발생하는 분쟁에 대해 Anno Villas는 어떠한 책임도 지지 않습니다. 제휴사 사이트에 입력하신 개인정보는 해당 회사의 개인정보 처리방침에 따라 처리됩니다. 유효한 운전면허증(해외 여행객은 대부분 국제운전면허증)이 필요합니다. 최신 정보는 제휴사 웹사이트에서 확인해 주세요.",
+    fr:"Ce service est fourni par un partenaire externe indépendant, et non par Anno Villas. Réservation, paiement, conditions de location, assurance et annulation relèvent exclusivement de la relation entre vous et le loueur, selon ses propres conditions ; Anno Villas n'est pas partie à ce contrat et décline toute responsabilité quant aux services, tarifs, véhicules, accidents ou litiges qui en découleraient. Les données personnelles saisies sur le site du partenaire sont régies par sa politique de confidentialité. Un permis de conduire valide (et, pour la plupart des visiteurs étrangers, un permis international) est requis. Veuillez vérifier les informations à jour sur le site du partenaire.",
+    th:"บริการนี้ให้บริการโดยพันธมิตรภายนอกที่เป็นอิสระ ไม่ใช่ Anno Villas การจอง การชำระเงิน เงื่อนไขการเช่า ประกันภัย และการยกเลิก ดำเนินการระหว่างท่านกับบริษัทรถเช่าโดยตรงตามข้อกำหนดของบริษัทนั้น Anno Villas ไม่ใช่คู่สัญญาและไม่รับผิดชอบต่อบริการ ราคา ยานพาหนะ อุบัติเหตุ หรือข้อพิพาทใด ๆ ที่เกิดขึ้น ข้อมูลส่วนบุคคลที่กรอกบนเว็บไซต์พันธมิตรอยู่ภายใต้นโยบายความเป็นส่วนตัวของบริษัทนั้น ผู้เช่าต้องมีใบขับขี่ที่ถูกต้อง (นักท่องเที่ยวต่างชาติส่วนใหญ่ต้องมีใบขับขี่สากล) กรุณาตรวจสอบข้อมูลล่าสุดบนเว็บไซต์ของพันธมิตร"}
 });
 let bbqPeople = 3, decorDirect = false;
 function localDateStr(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }

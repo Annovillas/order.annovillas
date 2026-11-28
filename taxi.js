@@ -83,6 +83,7 @@ const TX = {
   doneP:{en:"Thank you. We have received your taxi request and sent a confirmation to {email}. We will contact taxi companies on your behalf and let you know by email once a taxi is arranged.", zh:"謝謝您！我們已收到您的計程車預約，確認信已寄至 {email}。我們會代您聯繫計程車公司，安排完成後以電子郵件通知您。", ja:"ありがとうございます。タクシーのご依頼を受け付け、確認メールを {email} にお送りしました。お客様に代わってタクシー会社へ手配し、手配が完了しましたらメールでお知らせいたします。", ko:"감사합니다. 택시 요청이 접수되었으며 확인 메일을 {email}(으)로 보내 드렸습니다. 택시 회사에 대신 연락하여 배차가 확정되면 이메일로 알려 드리겠습니다.", fr:"Merci ! Nous avons bien reçu votre demande de taxi et envoyé une confirmation à {email}. Nous contactons les compagnies de taxi pour vous et vous informerons par e-mail dès qu'un taxi sera réservé.", th:"ขอบคุณค่ะ เราได้รับคำขอแท็กซี่ของคุณแล้ว และส่งอีเมลยืนยันไปที่ {email} เราจะติดต่อบริษัทแท็กซี่ให้ และแจ้งทางอีเมลเมื่อจัดรถได้แล้ว"},
   doneNo:{en:"Please note: this is a request only. We will do our best, but we cannot guarantee that a taxi will be available.", zh:"請注意：這只是預約請求。我們會盡力安排，但無法保證一定能預約成功。", ja:"ご注意：こちらはご依頼の受付です。手配に努めますが、タクシーの確保をお約束するものではありません。", ko:"참고: 이것은 요청 접수이며, 최선을 다하겠지만 택시 배차를 보장해 드릴 수는 없습니다.", fr:"Attention : il s'agit d'une simple demande. Nous ferons de notre mieux, mais nous ne pouvons pas garantir la disponibilité d'un taxi.", th:"โปรดทราบ: นี่เป็นเพียงคำขอ เราจะพยายามอย่างเต็มที่ แต่ไม่สามารถรับประกันว่าจะมีแท็กซี่ว่าง"},
   doneSpam:{en:"Can't find the email? Please check your spam folder.", zh:"沒收到信？請檢查垃圾郵件匣。", ja:"メールが届かない場合は、迷惑メールフォルダをご確認ください。", ko:"메일이 보이지 않으면 스팸함을 확인해 주세요.", fr:"Vous ne trouvez pas l'e-mail ? Vérifiez vos courriers indésirables.", th:"ไม่พบอีเมล? กรุณาตรวจสอบโฟลเดอร์สแปม"},
+  ask:{en:"Questions during your stay? Message us directly:", zh:"住宿期間有任何問題，歡迎直接聯繫我們：", ja:"ご滞在中のご質問は、こちらからお気軽にご連絡ください：", ko:"숙박 중 문의 사항은 아래로 바로 연락해 주세요:", fr:"Une question pendant votre séjour ? Écrivez-nous directement :", th:"มีคำถามระหว่างการเข้าพัก ติดต่อเราได้โดยตรง:"},
   again:{en:"Make another request", zh:"再預約一趟", ja:"別のご依頼をする", ko:"다른 요청하기", fr:"Faire une autre demande", th:"ส่งคำขออื่น"},
   failT:{en:"We couldn't send your request", zh:"預約未能送出", ja:"送信できませんでした", ko:"요청을 보내지 못했습니다", fr:"Votre demande n'a pas pu être envoyée", th:"ไม่สามารถส่งคำขอได้"},
   failP:{en:"Please try again in a moment, or send the same details to our staff directly:", zh:"請稍後再試，或直接將相同內容傳給我們的工作人員：", ja:"しばらくしてから再度お試しいただくか、同じ内容をスタッフへ直接お送りください：", ko:"잠시 후 다시 시도하시거나 같은 내용을 직원에게 직접 보내 주세요:", fr:"Réessayez dans un instant, ou envoyez les mêmes informations directement à notre équipe :", th:"กรุณาลองใหม่อีกครั้ง หรือส่งรายละเอียดเดียวกันถึงพนักงานโดยตรง:"},
@@ -402,6 +403,8 @@ const TAXI = (()=>{
           ${(j.urgent || (h!==null && h<24)) ? `<div class="tx-warn show" style="margin-top:12px"><p>⚠️ ${tx("warn24")}</p></div>` : ""}
           <p class="tx-done-no">${tx("doneNo")}</p>
           <p class="tx-hint" style="text-align:center;margin-top:10px">${tx("doneSpam")}</p>
+          <p class="tx-ask">${tx("ask")}</p>
+          <span class="svc-cta tx-contact"><a class="wa" href="https://wa.me/qr/M7M76S2GDQZ2C1" target="_blank" rel="noopener">WhatsApp</a><a class="wa tx-line" href="https://line.me/ti/p/ZwUt3X_K7-" target="_blank" rel="noopener">LINE</a></span>
         </div>
       </div>
       <div class="after-btns"><button class="btn-reset" id="txAgain">${tx("again")}</button></div>`;

@@ -13,24 +13,33 @@
 const nodemailer = require("nodemailer");
 
 const PLACES = {
-  "premier-villa-a": { ja: "山間堂 Premier Villa A", addr: "山梨県南都留郡富士河口湖町船津1644-1" },
-  "premier-villa-b": { ja: "山間堂 Premier Villa B", addr: "山梨県南都留郡富士河口湖町船津1644-1" },
-  "terrace-villa-c": { ja: "山間堂 Terrace Villa C", addr: "山梨県南都留郡富士河口湖町船津1644-1" },
-  "panorama-villa":  { ja: "山間堂 Panorama Villa（望山閣）", addr: "山梨県南都留郡富士河口湖町船津1644-1" },
-  "grand-villa":     { ja: "山間堂 Grand Villa", addr: "山梨県南都留郡富士河口湖町船津1644-1" },
-  "villa-stello":    { ja: "Sankando New Phase Villa Stello（星澄）", addr: "" },
-  "villa-morlla":    { ja: "Sankando New Phase Villa Morlla", addr: "" },
-  "villa-nevia":     { ja: "Sankando New Phase Villa Nevia", addr: "" },
-  "villa-vista":     { ja: "Sankando New Phase Villa Vista", addr: "" },
-  "necoana":         { ja: "猫穴グランピング（Necoana Glamping）", addr: "〒401-0301 山梨県南都留郡富士河口湖町船津3554-1" },
-  "cube":            { ja: "Villa The Cube", addr: "〒401-0301 山梨県南都留郡富士河口湖町船津986-2" },
-  "gekkouen":        { ja: "月江苑", addr: "〒403-0004 山梨県富士吉田市下吉田3丁目12−6" },
-  "station":         { ja: "河口湖駅", addr: "山梨県南都留郡富士河口湖町船津3641" },
-  "other":           { ja: "その他（住所入力）", addr: "" }
+  "premier-villa-a": { en: "Sankando Premier Villa A", ja: "山間堂 Premier Villa A", addr: "山梨県南都留郡富士河口湖町船津1644-1" },
+  "premier-villa-b": { en: "Sankando Premier Villa B", ja: "山間堂 Premier Villa B", addr: "山梨県南都留郡富士河口湖町船津1644-1" },
+  "terrace-villa-c": { en: "Sankando Terrace Villa C", ja: "山間堂 Terrace Villa C", addr: "山梨県南都留郡富士河口湖町船津1644-1" },
+  "panorama-villa":  { en: "Sankando Panorama Villa", ja: "山間堂 Panorama Villa（望山閣）", addr: "山梨県南都留郡富士河口湖町船津1644-1" },
+  "grand-villa":     { en: "Sankando Grand Villa", ja: "山間堂 Grand Villa", addr: "山梨県南都留郡富士河口湖町船津1644-1" },
+  "villa-stello":    { en: "Sankando New Phase Villa Stello", ja: "Sankando New Phase Villa Stello（星澄）", addr: "" },
+  "villa-morlla":    { en: "Sankando New Phase Villa Morlla", ja: "Sankando New Phase Villa Morlla", addr: "" },
+  "villa-nevia":     { en: "Sankando New Phase Villa Nevia", ja: "Sankando New Phase Villa Nevia", addr: "" },
+  "villa-vista":     { en: "Sankando New Phase Villa Vista", ja: "Sankando New Phase Villa Vista", addr: "" },
+  "necoana":         { en: "Necoana Glamping", ja: "猫穴グランピング（Necoana Glamping）", addr: "〒401-0301 山梨県南都留郡富士河口湖町船津3554-1" },
+  "cube":            { en: "Villa The Cube", ja: "Villa The Cube", addr: "〒401-0301 山梨県南都留郡富士河口湖町船津986-2" },
+  "gekkouen":        { en: "Gekkouen", ja: "月江苑", addr: "〒403-0004 山梨県富士吉田市下吉田3丁目12−6" },
+  "station":         { en: "Kawaguchiko Station", ja: "河口湖駅", addr: "山梨県南都留郡富士河口湖町船津3641" },
+  "other":           { en: "Other address", ja: "その他（住所入力）", addr: "" }
 };
 const LANGS = ["en", "zh", "ja", "ko", "fr", "th"];
 const LANG_NAME = { en: "English", zh: "中文", ja: "日本語", ko: "한국어", fr: "Français", th: "ไทย" };
 const WD_JA = ["日", "月", "火", "水", "木", "金", "土"];
+const WD_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MON_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// Staff contacts shown to guests (same accounts as the "during your stay" QR codes on stay.annovillas.com)
+const CONTACT = {
+  wa: "https://wa.me/qr/M7M76S2GDQZ2C1",
+  line: "https://line.me/ti/p/ZwUt3X_K7-",
+  waQr: "https://shop.annovillas.com/img/qr-whatsapp.png",
+  lineQr: "https://shop.annovillas.com/img/qr-line.png"
+};
 
 // Guest confirmation mail, 6 languages
 const G = {
@@ -66,6 +75,8 @@ const G = {
   bags:   { en: "Large suitcases", zh: "大型行李", ja: "大きな荷物", ko: "대형 짐", fr: "Grandes valises", th: "กระเป๋าใบใหญ่" },
   note:   { en: "Notes", zh: "備註", ja: "備考", ko: "메모", fr: "Remarques", th: "หมายเหตุ" },
   phone:  { en: "Phone / WhatsApp", zh: "電話／WhatsApp", ja: "電話 / WhatsApp", ko: "전화 / WhatsApp", fr: "Téléphone / WhatsApp", th: "โทรศัพท์ / WhatsApp" },
+  ask:    { en: "Questions during your stay? Message us directly:", zh: "住宿期間有任何問題，歡迎直接聯繫我們：", ja: "ご滞在中のご質問は、こちらからお気軽にご連絡ください：", ko: "숙박 중 문의 사항은 아래로 바로 연락해 주세요:", fr: "Une question pendant votre séjour ? Écrivez-nous directement :", th: "มีคำถามระหว่างการเข้าพัก ติดต่อเราได้โดยตรง:" },
+  scan:   { en: "Tap the button on your phone, or scan the QR code from another device.", zh: "在手機上直接點按鈕，或用另一台裝置掃描 QR Code。", ja: "スマートフォンではボタンをタップ、別の端末からは QR コードを読み取ってください。", ko: "휴대폰에서는 버튼을 누르고, 다른 기기에서는 QR 코드를 스캔해 주세요.", fr: "Sur téléphone, touchez le bouton ; depuis un autre appareil, scannez le QR code.", th: "บนมือถือแตะปุ่ม หรือสแกน QR Code จากอุปกรณ์อื่น" },
   yes:    { en: "Yes", zh: "是", ja: "あり", ko: "예", fr: "Oui", th: "ใช่" }
 };
 const g = (k, lang) => G[k][lang] || G[k].en;
@@ -114,7 +125,17 @@ function shell(inner) {
 <div style="background:#fff;border:1px solid #E7E5DE;border-top:none;border-radius:0 0 12px 12px;padding:18px">${inner}</div>
 </div></body></html>`;
 }
-const box = (txt, warn) => `<p style="margin:14px 0 0;padding:12px 14px;border-radius:10px;font-size:13.5px;line-height:1.7;${warn ? "background:#FFF1EF;border:1px solid #E7A39B;color:#7A2A22" : "background:#FFF6DB;color:#5C4A12"}">${esc(txt)}</p>`;
+const box = (txt, warn) => `<p style="margin:14px 0 0;padding:12px 14px;border-radius:10px;font-size:13.5px;line-height:1.7;${warn ? "background:#FFF1EF;border:1px solid #E7A39B;color:#7A2A22" : "background:#FFF6DB;color:#5C4A12"}">${esc(txt).replace(/\n/g, "<br>")}</p>`;
+
+function contactHtml(lang) {
+  const btn = (href, label, bg) => `<a href="${href}" style="display:inline-block;padding:11px 18px;border-radius:999px;background:${bg};color:#fff;text-decoration:none;font-weight:600;font-size:14px">${label}</a>`;
+  const qr = (src, label) => `<td style="text-align:center;padding:6px 10px"><img src="${src}" width="120" height="120" alt="${label} QR" style="display:block;margin:0 auto;border:1px solid #eee;border-radius:8px"><div style="font-size:12px;color:#6B6F7B;margin-top:4px">${label}</div></td>`;
+  return `<div style="margin-top:18px;padding-top:16px;border-top:1px solid #eee;text-align:center">
+<p style="margin:0 0 12px;font-size:14px;font-weight:600">${esc(g("ask", lang))}</p>
+<p style="margin:0 0 12px">${btn(CONTACT.wa, "WhatsApp", "#1F8F55")} &nbsp; ${btn(CONTACT.line, "LINE", "#06C755")}</p>
+<table role="presentation" style="margin:0 auto;border-collapse:collapse"><tr>${qr(CONTACT.waQr, "WhatsApp")}${qr(CONTACT.lineQr, "LINE")}</tr></table>
+<p style="margin:8px 0 0;font-size:11.5px;color:#6B6F7B">${esc(g("scan", lang))}</p></div>`;
+}
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
@@ -170,37 +191,38 @@ module.exports = async (req, res) => {
   const code = makeCode(d.date);
   const wd = WD_JA[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()];
   const whenJa = `${y}/${m}/${dd}(${wd}) ${d.time}`;
+  const whenEn = `${WD_EN[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]} ${dd} ${MON_EN[m - 1]} ${y}, ${d.time}`;
   const place = PLACES[from];
-  const fromJa = from === "other" ? d.fromOther : place.ja;
+  const fromStaff = from === "other" ? d.fromOther : `${place.en}${place.ja !== place.en ? " / " + place.ja : ""}`;
   const fromAddr = from === "other" ? d.fromOther : place.addr;
-  const leftJa = hours < 10 ? `約${Math.max(0.5, Math.round(hours * 2) / 2)}時間後` : `約${Math.round(hours)}時間後`;
+  const hrs = hours < 10 ? Math.max(0.5, Math.round(hours * 2) / 2) : Math.round(hours);
   const pax = d.adults + d.kids;
   const big = pax > 4 || d.bags > 3;
   const nowJst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 
-  // ---- staff mail (Japanese / Chinese labels) ----
-  const staffSubject = `${urgent ? "⚠24h以内 " : ""}【タクシー依頼】${m}/${dd}(${wd}) ${d.time} ${fromJa} → ${d.to}／大人${d.adults}・子${d.kids}・荷物${d.bags} [${code}]`.slice(0, 220);
+  // ---- staff mail: English / 日本語 (staff read both; guest free text is shown as typed) ----
+  const staffSubject = `${urgent ? "⚠ <24h " : ""}[Taxi / タクシー依頼] ${m}/${dd}(${wd}) ${d.time} ${place.en} → ${d.to} | ${d.adults}A ${d.kids}C, ${d.bags} bags [${code}]`.slice(0, 220);
   const staffRows = [
-    ["受付番号 / 編號", code, true],
-    ["乗車日時 / 上車時間", `${whenJa}（${leftJa}）`, true],
-    ["出発地 / 出發", fromJa, true],
-    ["出発地住所 / 地址", fromAddr || "（社内で確認 / 內部確認）"],
-    ["行き先 / 目的地", d.to, true],
-    ["人数 / 人數", `大人 ${d.adults}名・子供 ${d.kids}名（計 ${pax}名）`],
-    ["チャイルドシート / 兒童座椅", d.childSeat ? "希望あり / 需要" : "—"],
-    ["大きな荷物 / 大型行李", `${d.bags}個`],
-    ["車両目安 / 車型參考", big ? "ジャンボタクシー or 2台の可能性 / 可能需大型車或兩台" : "普通車 1台 / 一般車一台"],
-    ["お名前 / 姓名", d.name],
-    ["メール / Email", d.email],
-    ["電話 / WhatsApp", d.phone || "—"],
-    ["備考 / 備註", d.note || "—"],
-    ["言語 / 語言", LANG_NAME[lang]],
-    ["送信日時 / 送出時間", `${nowJst} JST`]
+    ["Request no. / 受付番号", code, true],
+    ["Pick-up / 乗車日時", `${whenEn}  ·  ${whenJa}\n(in about ${hrs} h / 約${hrs}時間後)`, true],
+    ["From / 出発地", fromStaff, true],
+    ["Address / 住所", fromAddr || "(internal / 社内で確認)"],
+    ["To / 行き先", d.to, true],
+    ["Passengers / 人数", `${d.adults} adults, ${d.kids} children (total ${pax}) / 大人${d.adults}名・子供${d.kids}名`],
+    ["Child seat / チャイルドシート", d.childSeat ? "Requested / 希望あり" : "—"],
+    ["Large luggage / 大きな荷物", `${d.bags}`],
+    ["Vehicle / 車両目安", big ? "Jumbo taxi or 2 cars likely / ジャンボ or 2台の可能性" : "1 standard car / 普通車1台"],
+    ["Guest / お名前", d.name],
+    ["Email / メール", d.email],
+    ["Phone / 電話・WhatsApp", d.phone || "—"],
+    ["Notes / 備考", d.note || "—", !!d.note],
+    ["Guest language / 言語", `${LANG_NAME[lang]}${lang === "en" || lang === "ja" ? "" : " — reply in English is fine / 英語での返信で可"}`],
+    ["Sent / 送信日時", `${nowJst} JST`]
   ];
   const staffHtml = shell(
-    (urgent ? box(`⚠ 24時間以内のご依頼です（${leftJa}）。お客様には「手配できない可能性が高い」旨を自動で案内済みです。／ 24 小時內的預約，已自動告知客人極可能無法成功。`, true) : "") +
+    (urgent ? box(`⚠ Less than 24 hours before pick-up (about ${hrs} h). The guest has been told automatically that it will very likely not be possible.\n⚠ 24時間以内のご依頼です（約${hrs}時間後）。手配できない可能性が高い旨、お客様へ自動で案内済みです。`, true) : "") +
     `<table style="width:100%;border-collapse:collapse;margin-top:${urgent ? 14 : 0}px">${rowsHtml(staffRows)}</table>` +
-    box("このメールに返信するとお客様に直接届きます。／ 直接回覆此郵件即可聯繫客人。")
+    box("Reply to this email to reach the guest directly. If the guest wrote in Chinese, Korean etc., use Gmail's \"Translate\" at the top of the message.\nこのメールに返信するとお客様に直接届きます。中国語・韓国語などの記入は、Gmail の「翻訳」機能をご利用ください。")
   );
   const staffText = staffRows.map(([k, v]) => `${k}: ${v}`).join("\n");
 
@@ -223,10 +245,11 @@ module.exports = async (req, res) => {
     `<table style="width:100%;border-collapse:collapse;margin-top:14px">${rowsHtml(gRows)}</table>` +
     box(g("noGuar", lang)) +
     `<p style="margin:14px 0 0;font-size:13px;line-height:1.7">${esc(g("change", lang))}</p>` +
+    contactHtml(lang) +
     `<p style="margin:16px 0 0;font-size:11.5px;color:#6B6F7B">${esc(g("auto", lang))}<br>Anno Villas · stay.annovillas.com</p>`
   );
   const guestText = [g("hi", lang).replace("{name}", d.name), "", g("p1", lang), "", ...(urgent ? ["⚠ " + g("urgent", lang), ""] : []),
-    ...gRows.map(([k, v]) => `${k}: ${v}`), "", g("noGuar", lang), g("change", lang), "", g("auto", lang)].join("\n");
+    ...gRows.map(([k, v]) => `${k}: ${v}`), "", g("noGuar", lang), g("change", lang), "", g("ask", lang), "WhatsApp: " + CONTACT.wa, "LINE: " + CONTACT.line, "", g("auto", lang)].join("\n");
 
   // Two ways to send:
   //  A) MAIL_WEBHOOK + MAIL_SECRET → a Google Apps Script web app running as the company Gmail (no password needed)

@@ -336,6 +336,39 @@
   .svc-cta .wa{background:#1F8F55;color:#fff}
   .svc-cta .ml{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
   @media (max-width:640px){.svc-card{grid-template-columns:1fr}}
+
+  /* ---------- taxi request (2026-11) ---------- */
+  .taxi-entry{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
+  .taxi-entry + .partner{margin-top:26px}
+  .taxi-card{width:100%;text-align:left;font-family:var(--font-body);cursor:pointer;border-color:var(--ink)}
+  .taxi-ic{background:var(--yellow);color:var(--ink)}
+  .taxi-cta{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
+  .tx-hero .home-sub{max-width:520px;margin-left:auto;margin-right:auto;line-height:1.7}
+  .tx-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .tx-chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-family:var(--font-body);font-size:13px;color:var(--ink);cursor:pointer}
+  .tx-chip:hover{border-color:var(--ink)}
+  .tx-left{font-size:13px;color:var(--grey);margin-top:-4px}
+  .tx-left:empty{display:none}
+  .tx-when-err{margin:-4px 0 8px}
+  .tx-warn{display:none;margin-top:12px;background:#FFF1EF;border:1.5px solid #E7A39B;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.7;color:#7A2A22}
+  .tx-warn.show{display:block}
+  .tx-warn .svc-check{margin-top:10px;background:#fff;border-color:#E7A39B;color:var(--ink)}
+  .tx-warn .svc-check.on{background:var(--yellow-soft);border-color:var(--ink)}
+  .tx-warn .svc-check.need{border-color:#C4453B;box-shadow:0 0 0 3px rgba(196,69,59,.15)}
+  .tx-party{display:flex;flex-direction:column;gap:4px}
+  .tx-step{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #F2F0EA}
+  .tx-step:last-of-type{border-bottom:none}
+  .tx-step-l{font-size:15px}
+  .tx-party .svc-check{margin:2px 0 6px}
+  .tx-party .svc-note{margin-top:8px}
+  .tx-hint{font-size:12px;color:var(--grey);margin-top:6px}
+  .tx-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+  .field.invalid select,.field.invalid textarea{border-color:#C4453B;box-shadow:0 0 0 3px rgba(196,69,59,.12)}
+  #txErr{line-height:1.7}
+  #txErr .svc-cta{display:flex}
+  .tx-ticket{margin-top:26px}
+  .tx-done-no{font-size:12.5px;color:var(--grey);margin-top:12px;line-height:1.7}
+  .tx-legal{margin-top:40px}
 </style>
 </head>
 <body>
@@ -365,6 +398,9 @@
     <h2 class="home-title" data-i18n="hTitle">What shall we prepare?</h2>
     <p class="home-sub" data-i18n="hSub">Choose a category to begin your request.</p>
     <div class="entries" id="entryList"></div>
+
+    <!-- TAXI: in-house concierge request (rendered by taxi.js) -->
+    <section class="taxi-entry" id="taxiEntry" aria-label="Taxi"></section>
 
     <!-- PARTNER: rental car (external) -->
     <section class="partner" aria-labelledby="pnName">
@@ -499,6 +535,9 @@
 
   </div><!-- /orderView -->
 
+  <!-- TAXI REQUEST (rendered by taxi.js) -->
+  <div id="taxiView" style="display:none"></div>
+
   <!-- LEGAL / NOTICES -->
   <section class="legal">
     <h4 data-i18n="legalT">Please note</h4>
@@ -517,6 +556,7 @@
 </footer>
 
 <script src="products.js"></script>
+<script src="taxi.js"></script>
 <script>
 /* 商品資料已移至 products.js（唯一資料來源） */
 
@@ -756,7 +796,7 @@ const SERVICES = {
 };
 const SHOP_CONTACT = (typeof CONTACT!=="undefined") ? CONTACT : {whatsapp:"819091066569", email:"cs@annovillas.com"};
 const SVC_MODES = ["bbq","decor","breakfast"];
-const ALL_MODES = ["cake","flower","merch","bbq","decor","breakfast"];
+const ALL_MODES = ["cake","flower","merch","bbq","decor","breakfast","taxi"];
 const isSvc = m => SVC_MODES.includes(m);
 Object.assign(I18N, {
   hBbq:{en:"Wagyu BBQ Set", zh:"黑毛和牛燒烤套餐", ja:"黒毛和牛 BBQセット", ko:"와규 BBQ 세트", fr:"Barbecue wagyu", th:"ชุดบาร์บีคิววากิว"},
@@ -955,8 +995,19 @@ function setMode(m, noScroll){
   $("#errMsg").style.display = "none";
 
   $("#homeView").style.display = m ? "none" : "block";
-  $("#orderView").style.display = m ? "block" : "none";
-  try{ history.replaceState(null, "", location.pathname + location.search + (m ? "#"+m : "")); }catch(e){}
+  $("#orderView").style.display = (m && m!=="taxi") ? "block" : "none";
+  $("#taxiView").style.display = (m==="taxi") ? "block" : "none";
+  const legalBox = document.querySelector("main > .legal"); if(legalBox) legalBox.style.display = (m==="taxi") ? "none" : "";
+  try{
+    const onTaxiPath = location.pathname.replace(/\/+$/,"") === "/taxi";
+    if(m==="taxi") history.replaceState(null, "", onTaxiPath ? location.pathname + location.search : location.pathname + location.search + "#taxi");
+    else history.replaceState(null, "", (onTaxiPath ? "/" : location.pathname) + location.search + (m ? "#"+m : ""));
+  }catch(e){}
+  if(m==="taxi"){
+    if(typeof TAXI!=="undefined") TAXI.open();
+    if(!noScroll) window.scrollTo({top:0, behavior:"smooth"});
+    return;
+  }
 
   if(m){
     $("#secCake").style.display    = (m==="cake") ? "block" : "none";
@@ -1081,8 +1132,9 @@ function applyLang(){
   buildFlowers();
   buildMerch();
   buildTimes();
-  if(MODE) updateModeTexts();
+  if(MODE && MODE!=="taxi") updateModeTexts();
   updateDateWarn();
+  if(typeof TAXI!=="undefined") TAXI.lang();
 }
 document.querySelectorAll(".lang button").forEach(b=>{
   b.onclick = ()=>{ LANG = b.dataset.lang; applyLang(); };
@@ -1269,7 +1321,8 @@ try{
 applyLang();
 (function(){
   const h = (location.hash || "").replace("#","");
-  if(ALL_MODES.includes(h)) setMode(h, true);
+  if(location.pathname.replace(/\/+$/,"") === "/taxi") setMode("taxi", true);
+  else if(ALL_MODES.includes(h)) setMode(h, true);
 })();
 window.addEventListener("hashchange", ()=>{
   const h = (location.hash || "").replace("#","");

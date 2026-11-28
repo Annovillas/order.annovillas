@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# local backups — never publish (this repo is public and Vercel serves every file)
+old/
+*copy*.html
+*copy*.js
+
+# dependencies / local Vercel
+node_modules/
+.vercel/
+.env*

@@ -1,0 +1,9 @@
+{
+  "name": "annovillas-shop",
+  "private": true,
+  "description": "shop.annovillas.com — static page + /api/taxi mail function",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "nodemailer": "^10.6.1"
+  }
+}

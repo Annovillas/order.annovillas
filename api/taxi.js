@@ -85,16 +85,13 @@ function makeCode(date) {
   return `TX-${date.slice(5, 7)}${date.slice(8, 10)}-${r}`;
 }
 
-// best-effort in-memory rate limit (per warm instance)
+// best-effort in-memory rate limit (per warm instance). Only requests that actually sent mail count,
+// so failed attempts / typos never lock a guest out. Guests in one villa share an IP → allow 12 per 10 min.
 const HITS = new Map();
-function limited(ip) {
-  const now = Date.now(), win = 10 * 60e3;
-  const arr = (HITS.get(ip) || []).filter((t) => now - t < win);
-  arr.push(now);
-  HITS.set(ip, arr);
-  if (HITS.size > 5000) HITS.clear();
-  return arr.length > 6;
-}
+const WIN = 10 * 60e3, MAX_SENT = 12;
+function recent(ip) { const now = Date.now(); return (HITS.get(ip) || []).filter((t) => now - t < WIN); }
+function limited(ip) { return recent(ip).length >= MAX_SENT; }
+function countSent(ip) { const a = recent(ip); a.push(Date.now()); HITS.set(ip, a); if (HITS.size > 5000) HITS.clear(); }
 
 function allowedOrigin(req) {
   const o = req.headers.origin || "";
@@ -251,6 +248,7 @@ module.exports = async (req, res) => {
 
   try {
     await send(staffMsg);
+    countSent(ip);
     let guestSent = true;
     try { await send(guestMsg); } catch (e) { guestSent = false; console.error("guest mail failed", code, e && e.message); }
     return res.status(200).json({ ok: true, code, urgent, guestSent });

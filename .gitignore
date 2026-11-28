@@ -10,3 +10,7 @@ old/
 node_modules/
 .vercel/
 .env*
+
+# Apps Script source holds a secret — keep it out of this public repo
+apps-script/
+*.gs

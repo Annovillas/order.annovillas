@@ -6,6 +6,9 @@
 //   SMTP_PASS   16-character Google "app password" for that mailbox (never commit it)
 //   TAXI_TO     (optional) where staff requests go; comma-separated; default = cs, support, info @annovillas.com
 //   SMTP_FROM   (optional) display sender; default = "Anno Villas <SMTP_USER>"
+//   — or, instead of SMTP (no app password needed) —
+//   MAIL_WEBHOOK  URL of the Google Apps Script web app (see apps-script/TaxiMailer.gs)
+//   MAIL_SECRET   the same secret string written in that script
 
 const nodemailer = require("nodemailer");
 
@@ -161,9 +164,11 @@ module.exports = async (req, res) => {
   const urgent = hours < 24;
 
   const user = process.env.SMTP_USER, pass = process.env.SMTP_PASS;
-  if (!user || !pass) return res.status(503).json({ ok: false, error: "mail-not-configured" });
+  const hook = process.env.MAIL_WEBHOOK, hookSecret = process.env.MAIL_SECRET;
+  if (!(hook && hookSecret) && !(user && pass)) return res.status(503).json({ ok: false, error: "mail-not-configured" });
   const staffTo = process.env.TAXI_TO || "cs@annovillas.com,support@annovillas.com,info@annovillas.com";
   const sender = process.env.SMTP_FROM || `Anno Villas <${user}>`;
+  const staffList = staffTo.split(",").map((x) => x.trim()).filter(Boolean);
 
   const code = makeCode(d.date);
   const wd = WD_JA[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()];
@@ -226,13 +231,28 @@ module.exports = async (req, res) => {
   const guestText = [g("hi", lang).replace("{name}", d.name), "", g("p1", lang), "", ...(urgent ? ["⚠ " + g("urgent", lang), ""] : []),
     ...gRows.map(([k, v]) => `${k}: ${v}`), "", g("noGuar", lang), g("change", lang), "", g("auto", lang)].join("\n");
 
-  try {
+  // Two ways to send:
+  //  A) MAIL_WEBHOOK + MAIL_SECRET → a Google Apps Script web app running as the company Gmail (no password needed)
+  //  B) SMTP_USER + SMTP_PASS     → Gmail SMTP with an app password
+  const staffMsg = { to: staffList, replyTo: d.email, replyName: d.name, subject: staffSubject, text: staffText, html: staffHtml };
+  const guestMsg = { to: [d.email], replyTo: staffList[0], subject: `${g("subj", lang)} [${code}]`, text: guestText, html: guestHtml };
+  let send;
+  if (hook && hookSecret) {
+    send = async (m) => {
+      const r = await fetch(hook, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ secret: hookSecret, ...m }), redirect: "follow" });
+      const t = await r.text();
+      let j = null; try { j = JSON.parse(t); } catch {}
+      if (!r.ok || !j || !j.ok) throw new Error("webhook " + r.status + " " + t.slice(0, 120));
+    };
+  } else {
     const tr = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } });
-    await tr.sendMail({ from: sender, to: staffTo, replyTo: { name: d.name, address: d.email }, subject: staffSubject, text: staffText, html: staffHtml, priority: urgent ? "high" : "normal" });
+    send = (m) => tr.sendMail({ from: sender, to: m.to.join(","), replyTo: m.replyName ? { name: m.replyName, address: m.replyTo } : m.replyTo, subject: m.subject, text: m.text, html: m.html, priority: urgent && m === staffMsg ? "high" : "normal" });
+  }
+
+  try {
+    await send(staffMsg);
     let guestSent = true;
-    try {
-      await tr.sendMail({ from: sender, to: { name: d.name, address: d.email }, replyTo: staffTo.split(",")[0].trim(), subject: `${g("subj", lang)} [${code}]`, text: guestText, html: guestHtml });
-    } catch (e) { guestSent = false; console.error("guest mail failed", code, e && e.message); }
+    try { await send(guestMsg); } catch (e) { guestSent = false; console.error("guest mail failed", code, e && e.message); }
     return res.status(200).json({ ok: true, code, urgent, guestSent });
   } catch (e) {
     console.error("staff mail failed", e && e.message);

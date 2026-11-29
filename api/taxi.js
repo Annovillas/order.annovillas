@@ -137,9 +137,15 @@ async function logToAdmin(row) {
   if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`; // legacy service_role JWT
   try {
     const r = await fetch(`${url}/rest/v1/extra_orders`, { method: "POST", headers, body: JSON.stringify(row), signal: AbortSignal.timeout(6000) });
-    if (!r.ok) { console.error("extra_orders insert failed", r.status, (await r.text()).slice(0, 300)); return "failed"; }
+    if (!r.ok) {
+      const t = (await r.text()).slice(0, 300);
+      console.error("extra_orders insert failed", r.status, t);
+      let j = {}; try { j = JSON.parse(t); } catch {}
+      // short, key-free reason so staff/Claude can diagnose from the browser (e.g. failed:401, failed:400:PGRST204)
+      return `failed:${r.status}${j.code ? ":" + j.code : ""}${j.message ? ":" + String(j.message).slice(0, 100) : ""}`;
+    }
     return "ok";
-  } catch (e) { console.error("extra_orders insert error", e && e.message); return "failed"; }
+  } catch (e) { console.error("extra_orders insert error", e && e.message); return "failed:network:" + String(e && e.message).slice(0, 80); }
 }
 
 function contactHtml(lang) {

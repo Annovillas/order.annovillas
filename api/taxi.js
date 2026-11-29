@@ -6,6 +6,8 @@
 //   SMTP_PASS   16-character Google "app password" for that mailbox (never commit it)
 //   TAXI_TO     (optional) where staff requests go; comma-separated; default = cs, support, info @annovillas.com
 //   SMTP_FROM   (optional) display sender; default = "Anno Villas <SMTP_USER>"
+//   SUPABASE_URL          (optional) e.g. https://hoznnwhmoahtcmeafezj.supabase.co — also log each request
+//   SUPABASE_SERVICE_KEY  (optional) service_role / secret key → row in extra_orders (admin "Extra Orders" tab)
 //   — or, instead of SMTP (no app password needed) —
 //   MAIL_WEBHOOK  URL of the Google Apps Script web app (see apps-script/TaxiMailer.gs)
 //   MAIL_SECRET   the same secret string written in that script
@@ -126,6 +128,19 @@ function shell(inner) {
 </div></body></html>`;
 }
 const box = (txt, warn) => `<p style="margin:14px 0 0;padding:12px 14px;border-radius:10px;font-size:13.5px;line-height:1.7;${warn ? "background:#FFF1EF;border:1px solid #E7A39B;color:#7A2A22" : "background:#FFF6DB;color:#5C4A12"}">${esc(txt).replace(/\n/g, "<br>")}</p>`;
+
+// Log the request in the guest admin (Supabase table extra_orders). Best effort: never blocks the guest.
+async function logToAdmin(row) {
+  const url = (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), key = process.env.SUPABASE_SERVICE_KEY;
+  if (!url || !key) return "skipped";
+  const headers = { apikey: key, "Content-Type": "application/json", Prefer: "return=minimal" };
+  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`; // legacy service_role JWT
+  try {
+    const r = await fetch(`${url}/rest/v1/extra_orders`, { method: "POST", headers, body: JSON.stringify(row), signal: AbortSignal.timeout(6000) });
+    if (!r.ok) { console.error("extra_orders insert failed", r.status, (await r.text()).slice(0, 300)); return "failed"; }
+    return "ok";
+  } catch (e) { console.error("extra_orders insert error", e && e.message); return "failed"; }
+}
 
 function contactHtml(lang) {
   const btn = (href, label, bg) => `<a href="${href}" style="display:inline-block;padding:11px 18px;border-radius:999px;background:${bg};color:#fff;text-decoration:none;font-weight:600;font-size:14px">${label}</a>`;
@@ -269,14 +284,32 @@ module.exports = async (req, res) => {
     send = (m) => tr.sendMail({ from: sender, to: m.to.join(","), replyTo: m.replyName ? { name: m.replyName, address: m.replyTo } : m.replyTo, subject: m.subject, text: m.text, html: m.html, priority: urgent && m === staffMsg ? "high" : "normal" });
   }
 
+  const adminRow = {
+    source: "shop_api",
+    customer_name: d.name,
+    customer_email: d.email,
+    customer_phone: d.phone || null,
+    item_summary: `${urgent ? "⚠<24h " : ""}🚕 Taxi ${d.time} · ${place.en} → ${d.to} · ${d.adults}A ${d.kids}C${d.childSeat ? " (child seat)" : ""} · ${d.bags} bags · ${code}`.slice(0, 300),
+    item_count: 1,
+    total_amount: null,
+    currency: "JPY",
+    delivery_date: d.date,
+    delivery_location: `${fromStaff} → ${d.to}`.slice(0, 300),
+    status: "pending",
+    notes: [d.note, `Guest language: ${LANG_NAME[lang]}`].filter(Boolean).join(" | ").slice(0, 1000)
+  };
+  const logged = logToAdmin(adminRow);
+
   try {
     await send(staffMsg);
     countSent(ip);
     let guestSent = true;
     try { await send(guestMsg); } catch (e) { guestSent = false; console.error("guest mail failed", code, e && e.message); }
-    return res.status(200).json({ ok: true, code, urgent, guestSent });
+    const admin = await logged;
+    return res.status(200).json({ ok: true, code, urgent, guestSent, admin });
   } catch (e) {
     console.error("staff mail failed", e && e.message);
+    await logged;
     return res.status(502).json({ ok: false, error: "mail-failed" });
   }
 };

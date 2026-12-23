@@ -237,6 +237,11 @@
     padding:17px;cursor:pointer;text-transform:uppercase;
   }
   .gen-btn:active{transform:translateY(1px)}
+  .t-sent{font-size:13px;line-height:1.7;text-align:center;margin:12px auto 0;max-width:520px;padding:0 8px}
+  .t-sent:empty{display:none}
+  .t-sent.wait{color:var(--grey)}
+  .t-sent.ok{color:#1F7A4D}
+  .t-sent.fail{color:#B3261E;font-weight:600}
   .err{color:#C4453B;font-size:13.5px;margin-top:12px;display:none;text-align:center;font-weight:600}
 
   /* ---------- ticket ---------- */
@@ -534,6 +539,7 @@
       <button class="btn-copy" id="copyBtn" data-i18n="copy">Copy as text</button>
       <button class="btn-reset" id="resetBtn" data-i18n="reset">Start over</button>
     </div>
+    <p class="t-sent" id="tSent" aria-live="polite"></p>
   </section>
 
   </div><!-- /orderView -->
@@ -847,6 +853,25 @@ Object.assign(I18N, {
     fr:"Ce service est fourni par un partenaire externe indépendant, et non par Anno Villas. Réservation, paiement, conditions de location, assurance et annulation relèvent exclusivement de la relation entre vous et le loueur, selon ses propres conditions ; Anno Villas n'est pas partie à ce contrat et décline toute responsabilité quant aux services, tarifs, véhicules, accidents ou litiges qui en découleraient. Les données personnelles saisies sur le site du partenaire sont régies par sa politique de confidentialité. Un permis de conduire valide (et, pour la plupart des visiteurs étrangers, un permis international) est requis. Veuillez vérifier les informations à jour sur le site du partenaire.",
     th:"บริการนี้ให้บริการโดยพันธมิตรภายนอกที่เป็นอิสระ ไม่ใช่ Anno Villas การจอง การชำระเงิน เงื่อนไขการเช่า ประกันภัย และการยกเลิก ดำเนินการระหว่างท่านกับบริษัทรถเช่าโดยตรงตามข้อกำหนดของบริษัทนั้น Anno Villas ไม่ใช่คู่สัญญาและไม่รับผิดชอบต่อบริการ ราคา ยานพาหนะ อุบัติเหตุ หรือข้อพิพาทใด ๆ ที่เกิดขึ้น ข้อมูลส่วนบุคคลที่กรอกบนเว็บไซต์พันธมิตรอยู่ภายใต้นโยบายความเป็นส่วนตัวของบริษัทนั้น ผู้เช่าต้องมีใบขับขี่ที่ถูกต้อง (นักท่องเที่ยวต่างชาติส่วนใหญ่ต้องมีใบขับขี่สากล) กรุณาตรวจสอบข้อมูลล่าสุดบนเว็บไซต์ของพันธมิตร"}
 });
+Object.assign(I18N, {
+  sentWait:{en:"Sending a copy to our staff…", zh:"正在同步通知工作人員…", ja:"スタッフへ通知を送信中…", ko:"직원에게 알림을 보내는 중…", fr:"Envoi d'une copie à notre équipe…", th:"กำลังแจ้งพนักงาน…"},
+  sentOk:{en:"✓ A copy of your request has also been emailed to our staff, and a confirmation has been sent to you. Please still send us the screenshot as usual.", zh:"✓ 預訂內容已同步以郵件通知工作人員，確認信也已寄給您。仍請照常將截圖傳給我們。", ja:"✓ ご依頼内容はスタッフへもメールで通知され、確認メールをお送りしました。これまで通りスクリーンショットもお送りください。", ko:"✓ 요청 내용이 직원에게도 이메일로 전달되었고, 확인 메일을 보내 드렸습니다. 기존과 같이 스크린샷도 보내 주세요.", fr:"✓ Une copie de votre demande a aussi été envoyée par e-mail à notre équipe, et une confirmation vous a été adressée. Merci d'envoyer tout de même la capture d'écran comme d'habitude.", th:"✓ ส่งสำเนาคำขอถึงพนักงานทางอีเมลแล้ว และส่งอีเมลยืนยันให้คุณแล้ว กรุณาส่งภาพหน้าจอให้เราตามปกติด้วย"},
+  sentFail:{en:"Please be sure to send us the screenshot — that is how we receive your request.", zh:"請務必將截圖傳給我們，我們會依截圖受理您的預訂。", ja:"必ずスクリーンショットをお送りください。スクリーンショットをもってご依頼を受け付けます。", ko:"반드시 스크린샷을 보내 주세요. 스크린샷으로 요청을 접수합니다.", fr:"Veillez à nous envoyer la capture d'écran : c'est ainsi que nous recevons votre demande.", th:"กรุณาส่งภาพหน้าจอให้เรา เราจะรับคำขอจากภาพหน้าจอ"}
+});
+/* Auto-notify staff (cs/support/info) + guest confirmation + admin Extra Orders, via /api/order.
+   Extra safety net: the guest is still asked to send the screenshot as before. */
+async function notifyStaff(payload){
+  const el = $("#tSent"); if(!el) return;
+  el.className = "t-sent wait"; el.textContent = t("sentWait");
+  try{
+    const r = await fetch("/api/order", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload)});
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok || !j.ok) throw new Error(j.error || r.status);
+    el.className = "t-sent ok"; el.textContent = t("sentOk");
+  }catch(e){
+    el.className = "t-sent fail"; el.textContent = t("sentFail");
+  }
+}
 let bbqPeople = 3, decorDirect = false;
 function localDateStr(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function minDateStr(){ const d=new Date(); if(MODE==="bbq" && SERVICES.bbq) d.setDate(d.getDate()+(SERVICES.bbq.leadDays||5)); return localDateStr(d); }
@@ -1273,6 +1298,21 @@ ${t("mail")}: ${mail}${note ? "\n"+t("note")+": "+note : ""}`;
 
   $("#ticketZone").style.display = "block";
   $("#ticketZone").scrollIntoView({behavior:"smooth"});
+
+  /* items for the staff mail: English + Japanese names (staff), guest-language name (guest mail) */
+  const nm = o => ({en:(o&&o.en)||"", ja:(o&&o.ja)||"", local:o?L(o):""});
+  const items = [];
+  if(cake){
+    items.push({icon:"🎂", ...nm(cake.name), qty:1, amount:cake.price, detail: plate ? `Plate / プレート: "${plate}"` : ""});
+    items.push({icon:"🧊", en:"Chilled delivery to room fridge", ja:"冷蔵庫へのお届け", local:t("delivery"), qty:1, amount:DELIVERY_FEE});
+  }
+  if(flower) items.push({icon:"💐", en:`${flower.name.en} · ${(flower.badge&&flower.badge.en)||""}`, ja:`${flower.name.ja||""} · ${(flower.badge&&flower.badge.ja)||""}`, local:`${L(flower.name)} · ${L(flower.badge)}`, qty:1, amount:flower.price});
+  merchItems.forEach(mm=> items.push({icon:"🛍️", ...nm(mm.item.name), qty:mm.qty, amount:mm.item.price*mm.qty}));
+  if(MODE==="bbq" && SERVICES.bbq) items.push({icon:"🥩", ...nm(SERVICES.bbq.name), qty:1, amount:svcPrice(), detail:`${bbqPeople} guests / ${bbqPeople}名様`});
+  if(MODE==="decor" && SERVICES.decor) items.push({icon:"🎈", ...nm(SERVICES.decor.name), qty:1, amount:svcPrice(), detail: decorDirect ? "Direct booking price / 公式サイト予約価格" : ""});
+  const timeObj = TIMES.find(x=>x.id===$("#fTime").value);
+  notifyStaff({lang:LANG, mode:MODE, code, items, total, name, email:mail, room, date,
+    timeEn:(timeObj&&timeObj.label.en)||"", timeLocal:timeLabel, note});
 };
 
 $("#copyBtn").onclick = async ()=>{

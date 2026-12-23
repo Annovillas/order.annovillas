@@ -129,6 +129,18 @@ function shell(inner) {
 }
 const box = (txt, warn) => `<p style="margin:14px 0 0;padding:12px 14px;border-radius:10px;font-size:13.5px;line-height:1.7;${warn ? "background:#FFF1EF;border:1px solid #E7A39B;color:#7A2A22" : "background:#FFF6DB;color:#5C4A12"}">${esc(txt).replace(/\n/g, "<br>")}</p>`;
 
+// Describes which kind of key is configured, without revealing it (for diagnosis only).
+function keyKind(k) {
+  const v = String(k || "").trim();
+  if (v !== k) return "has-spaces";
+  if (v.startsWith("sb_secret_")) return `secret/len${v.length}`;
+  if (v.startsWith("sb_publishable_")) return "publishable(wrong)";
+  if (v.startsWith("eyJ")) {
+    try { const p = JSON.parse(Buffer.from(v.split(".")[1], "base64url").toString()); return `jwt-${p.role || "?"}${p.ref ? "-" + p.ref : ""}`; } catch { return "jwt-unreadable"; }
+  }
+  return "unknown-format";
+}
+
 // Log the request in the guest admin (Supabase table extra_orders). Best effort: never blocks the guest.
 async function logToAdmin(row) {
   const url = (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), key = process.env.SUPABASE_SERVICE_KEY;
@@ -142,7 +154,7 @@ async function logToAdmin(row) {
       console.error("extra_orders insert failed", r.status, t);
       let j = {}; try { j = JSON.parse(t); } catch {}
       // short, key-free reason so staff/Claude can diagnose from the browser (e.g. failed:401, failed:400:PGRST204)
-      return `failed:${r.status}${j.code ? ":" + j.code : ""}${j.message ? ":" + String(j.message).slice(0, 100) : ""}`;
+      return `failed:${r.status}${j.code ? ":" + j.code : ""}${j.message ? ":" + String(j.message).slice(0, 100) : ""} [key:${keyKind(key)}]`;
     }
     return "ok";
   } catch (e) { console.error("extra_orders insert error", e && e.message); return "failed:network:" + String(e && e.message).slice(0, 80); }
